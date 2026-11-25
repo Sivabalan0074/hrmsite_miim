@@ -4157,7 +4157,7 @@ def _sl_balance_asof(conn, emp_id, joindate, asof_date):
         fy_end = datetime.date(y + 1, 3, 31)
         usage_end = min(asof_date, fy_end) if y == target_fy_year else fy_end
         used_row = conn.execute(
-            "SELECT COUNT(*) AS c FROM attendance WHERE emp_id=? AND status='sl' AND date>=? AND date<=?",
+            "SELECT COUNT(DISTINCT date) AS c FROM attendance WHERE emp_id=? AND status='sl' AND date>=? AND date<=?",
             (emp_id, fy_start.isoformat(), usage_end.isoformat())
         ).fetchone()
         used = (used_row['c'] if used_row else 0) or 0
@@ -4375,7 +4375,7 @@ def _leave_remaining_quota(conn, emp_id, is_permanent, leave_code, joindate, exc
         month_start = exclude_from.replace(day=1)
         month_end = _next_month_first(month_start) - datetime.timedelta(days=1)
         row = conn.execute(
-            "SELECT COUNT(*) AS c FROM attendance WHERE emp_id=? AND status IN ('cl','sl','el') "
+            "SELECT COUNT(DISTINCT date) AS c FROM attendance WHERE emp_id=? AND status IN ('cl','sl','el') "
             "AND date>=? AND date<=? AND (date<? OR date>?)",
             (emp_id, month_start.isoformat(), month_end.isoformat(), exclude_from_s, exclude_to_s)
         ).fetchone()
@@ -4398,7 +4398,7 @@ def _leave_remaining_quota(conn, emp_id, is_permanent, leave_code, joindate, exc
         return 0.0
 
     row = conn.execute(
-        "SELECT COUNT(*) AS c FROM attendance WHERE emp_id=? AND status=? "
+        "SELECT COUNT(DISTINCT date) AS c FROM attendance WHERE emp_id=? AND status=? "
         "AND date>=? AND date<=? AND (date<? OR date>?)",
         (emp_id, leave_code, fy_start_date.isoformat(), fy_end_date.isoformat(), exclude_from_s, exclude_to_s)
     ).fetchone()
@@ -4596,7 +4596,7 @@ def leave_balance_report():
                 # full FY) and this report used to disagree on the same
                 # employee's totals.
                 rows = conn.execute(
-                    "SELECT status, COUNT(*) AS c FROM attendance WHERE emp_id=? AND date>=? AND date<=? AND status IN ('cl','sl','el') GROUP BY status",
+                    "SELECT status, COUNT(DISTINCT date) AS c FROM attendance WHERE emp_id=? AND date>=? AND date<=? AND status IN ('cl','sl','el') GROUP BY status",
                     (emp_id, fy_start, fy_end)
                 ).fetchall()
                 for r in rows:
@@ -4714,7 +4714,7 @@ def leave_report_monthly():
         emp = conn.execute("SELECT username, dept, desig, type, joindate FROM employees WHERE id=?", (emp_id,)).fetchone()
 
         rows = conn.execute(
-            "SELECT substr(date,1,7) AS ym, status, COUNT(*) AS c FROM attendance "
+            "SELECT substr(date,1,7) AS ym, status, COUNT(DISTINCT date) AS c FROM attendance "
             "WHERE emp_id=? AND date>=? AND date<=? AND status IN ('cl','sl','el','pm') "
             "GROUP BY ym, status",
             (emp_id, fy_start, fy_end)
@@ -4927,6 +4927,7 @@ def attendance_monthly_summary():
 
         counts = {"present": 0, "absent": 0, "off": 0, "cl": 0, "sl": 0, "el": 0, "pm": 0, "lop": 0, "half_day": 0, "holiday": 0, "compoff": 0, "other": 0}
         marked_dates = set()
+        _leave_seen = set()
         for r in rows:
             d = str(r['date'])[:10]
             marked_dates.add(d)
@@ -4938,7 +4939,11 @@ def attendance_monthly_summary():
             elif st == 'off':
                 counts['off'] += 1
             elif st in ('cl', 'sl', 'el', 'pm'):
-                counts[st] += 1
+                # a day can have several session rows all stamped with the leave
+                # status - count each DATE once, never each row
+                if (st, d) not in _leave_seen:
+                    _leave_seen.add((st, d))
+                    counts[st] += 1
             elif st == 'lop':
                 counts['lop'] += 1
             elif st in ('half_day', 'half-day', 'half'):
@@ -4977,7 +4982,7 @@ def attendance_monthly_summary():
             used_before = {"cl": 0, "el": 0}
             for t in used_before:
                 row = conn.execute(
-                    "SELECT COUNT(*) AS c FROM attendance WHERE emp_id=? AND status=? AND date>=? AND date<?",
+                    "SELECT COUNT(DISTINCT date) AS c FROM attendance WHERE emp_id=? AND status=? AND date>=? AND date<?",
                     (emp_id, t, fy_start, period_start)
                 ).fetchone()
                 used_before[t] = (row['c'] if row else 0) or 0
@@ -5856,6 +5861,7 @@ def get_leave_balance_by_id(emp_id):
         counts_year = {'sl': 0, 'cl': 0, 'el': 0, 'pm': 0}
         counts_month = {'sl': 0, 'cl': 0, 'el': 0, 'pm': 0}
         monthly = {}
+        _bal_seen = set()
         for r in rows:
             d = datetime.datetime.strptime(str(r['date'])[:10], '%Y-%m-%d').date()
             st = r['status']
@@ -5865,6 +5871,9 @@ def get_leave_balance_by_id(emp_id):
             elif st == 'absent':
                 mrec['a'] += 1
             elif st in counts_year and st != 'pm':
+                if (st, d) in _bal_seen:
+                    continue   # multi-session day: count the leave DATE once
+                _bal_seen.add((st, d))
                 counts_year[st] += 1
                 mrec[st] += 1
                 if d.year == nowY and d.month == nowM:
@@ -5899,7 +5908,9 @@ def get_leave_balance_by_id(emp_id):
         pm_year_remaining = max(0, pm_year_total - counts_year['pm'])
 
         cl_remaining = max(0.0, cl_total - counts_year['cl']) if is_perm else 0
-        el_remaining = max(0.0, el_total - counts_year['el']) if is_perm else 0
+        # EL accrues 0.5/month (same rule _leave_remaining_quota enforces on Apply),
+        # so the balance shown must be accrued-so-far minus used - not 6 minus used.
+        el_remaining = max(0.0, el_accrued - counts_year['el']) if is_perm else 0
         compoff = _compoff_summary(conn, emp_id)
         conn.close()
 
