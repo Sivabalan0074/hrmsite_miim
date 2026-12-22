@@ -1021,6 +1021,33 @@ _WRONG_SEED_2026 = [
     ("2026-11-01", "Kannada Rajyotsava"), ("2026-11-14", "Children's Day"),
 ]
 
+_HOLIDAYS_2027 = [
+    ("2027-01-01", "New Year's Day",          "Government", "🎉"),
+    ("2027-01-15", "Pongal",                  "National",   "🌾"),
+    ("2027-01-16", "Thiruvalluvar Day",       "National",   "📜"),
+    ("2027-01-17", "Uzhavar Thirunal",        "National",   "🌻"),
+    ("2027-01-22", "Thai Poosam",             "Religious",  "🔱"),
+    ("2027-01-26", "Republic Day",            "Government", "🇮🇳"),
+    ("2027-03-10", "Ramzan (Eid al-Fitr)",    "Religious",  "🌙"),
+    ("2027-03-26", "Good Friday",             "Religious",  "✝️"),
+    ("2027-04-07", "Telugu New Year (Ugadi)", "Religious",  "🌿"),
+    ("2027-04-14", "Tamil New Year",          "National",   "🎊"),
+    ("2027-04-14", "Dr. Ambedkar Jayanti",    "Government", "🙏"),
+    ("2027-04-19", "Mahavir Jayanthi",        "Religious",  "🕉️"),
+    ("2027-05-01", "Labour Day",              "Government", "⚒️"),
+    ("2027-05-17", "Bakrid (Eid al-Adha)",    "Religious",  "🌙"),
+    ("2027-06-15", "Muharram",                "Religious",  "🌙"),
+    ("2027-08-15", "Independence Day",        "Government", "🇮🇳"),
+    ("2027-08-15", "Milad-un-Nabi",           "Religious",  "🌙"),
+    ("2027-08-25", "Krishna Jayanthi",        "Religious",  "🪈"),
+    ("2027-09-04", "Vinayagar Chathurthi",    "Religious",  "🐘"),
+    ("2027-10-02", "Gandhi Jayanti",          "Government", "🕊️"),
+    ("2027-10-08", "Ayudha Pooja",            "National",   "🛠️"),
+    ("2027-10-28", "Deepavali",               "National",   "🪔"),
+    ("2027-12-25", "Christmas",               "Government", "🎄"),
+]
+_HOLIDAYS_BY_YEAR = {2026: _HOLIDAYS_2026, 2027: _HOLIDAYS_2027}
+
 _GOV_KEYWORDS = ("new year's day", "republic", "independence", "gandhi", "labour", "may day", "ambedkar")
 _REL_KEYWORDS = ("eid", "ramzan", "ramadan", "bakrid", "bakri", "muharram", "milad", "good friday", "christmas",
                  "janmashtami", "krishna", "ganesh", "vinayak", "vinayag", "mahavir", "mahavira", "shivaratri",
@@ -1050,7 +1077,8 @@ def _hol_exists(conn, date, name):
     return False
 
 # Holidays the company does NOT give (never re-added by Google sync / seed)
-_BLOCKED_HOLIDAYS = [("2026-10-20", ("vijaya", "dasami", "dasara", "dussehra", "dussera", "dasera"))]
+_BLOCKED_HOLIDAYS = [("2026-10-20", ("vijaya", "dasami", "dasara", "dussehra", "dussera", "dasera")),
+                     ("2027-10-09", ("vijaya", "dasami", "dasara", "dussehra", "dussera", "dasera"))]
 
 def _hol_blocked(date, name):
     low = (name or "").lower()
@@ -1077,6 +1105,17 @@ def _fix_holidays_2026(conn):
     conn.execute("INSERT INTO app_flags (k) VALUES (?)", ("holidays_2026_fix_v1",))
     conn.commit()
     print(f"[DB] 2026 holidays corrected ({added} added).")
+
+def _fix_holidays_2027(conn):
+    """One-time: add the official Tamil Nadu 2027 holidays (Pongal etc.) that were missing.
+    Existing rows are never touched or duplicated."""
+    conn.execute("CREATE TABLE IF NOT EXISTS app_flags (k VARCHAR(100) PRIMARY KEY)")
+    if conn.execute("SELECT 1 FROM app_flags WHERE k=?", ("holidays_2027_fix_v1",)).fetchone():
+        return
+    added = _hol_insert_missing(conn, _HOLIDAYS_2027)
+    conn.execute("INSERT INTO app_flags (k) VALUES (?)", ("holidays_2027_fix_v1",))
+    conn.commit()
+    print(f"[DB] 2027 holidays added ({added} new).")
 
 def _fix_christmas_office_holiday(conn):
     """One-time: Christmas was saved as 'Religious' (optional) so it never showed on the
@@ -1163,7 +1202,7 @@ def sync_google_holidays():
             rows = _fetch_google_india_holidays(year)
         except Exception as ex:
             print(f"[Holiday sync] Google fetch failed ({ex}); using built-in calendar")
-            rows = [r for r in _HOLIDAYS_2026 if r[0].startswith(str(year))]
+            rows = [r for r in _HOLIDAYS_BY_YEAR.get(int(year), []) if r[0].startswith(str(year))]
             source = "built-in India/Tamil Nadu calendar (Google not reachable)"
         if not rows:
             return jsonify({"success": False, "error": f"No holiday data available for {year}"}), 404
@@ -7196,6 +7235,7 @@ def init_db():
         print(f"[DB] {len(default_holidays)} default holidays seeded.")
 
     _fix_holidays_2026(conn)
+    _fix_holidays_2027(conn)
     _fix_christmas_office_holiday(conn)
     try:
         _remove_vijayadasami_2026(conn)
