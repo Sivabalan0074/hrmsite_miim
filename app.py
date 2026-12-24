@@ -4282,8 +4282,10 @@ def _day_worked_minutes(rows):
             continue
         if a is None or b is None:
             open_punch = True
-        elif b > a:
+        elif b >= a:
             mins += (b - a)
+        else:
+            mins += (b + 1440 - a)   # night shift: check-out after midnight
     try:
         mins += max([int(x['pm_minutes'] or 0) for x in rows] or [0])
     except Exception:
