@@ -4742,7 +4742,8 @@ function calcTotalMins(entries){
     if(e.in && e.out){
       const [ih,im]=e.in.split(':').map(Number);
       const [oh,om]=e.out.split(':').map(Number);
-      const diff=(oh*60+om)-(ih*60+im);
+      let diff=(oh*60+om)-(ih*60+im);
+      if(diff<0) diff+=24*60; // night shift: check-out is after midnight
       if(diff>0) total+=diff;
     }
   });
