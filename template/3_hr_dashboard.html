@@ -4226,70 +4226,117 @@ window.highlightSubItem = window.highlightSubItem || function(el) {
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap-grid.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap-utilities.min.css">
 <style id="lvx-style">
-/* ═══ Leave / Attendance dashboard — professional restyle (scoped to #panel-general.lvx) ═══ */
-.lvx{--lv-surface:#141414;--lv-line:#232323;--lv-text:#e5e7eb;--lv-muted:#8a8f9c;--lv-acc:#f97316;}
-.lvx .lvx-section{margin-bottom:28px}
-.lvx .lvx-head{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--lv-line)}
-.lvx .lvx-title{margin:0;font-family:Rajdhani,sans-serif;font-size:1rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--lv-text);display:flex;align-items:center;gap:10px}
-.lvx .lvx-title-ico{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.3);color:var(--lv-acc)}
-.lvx .lvx-subname{font-size:.72rem;color:var(--lv-muted);font-weight:600;letter-spacing:.6px;text-transform:none}
-.lvx .lvx-btn{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--lv-acc);background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.4);border-radius:8px;padding:8px 16px;cursor:pointer;align-items:center;gap:6px;transition:all .2s}
-.lvx .lvx-btn:hover{background:var(--lv-acc);color:#111}
-.lvx .lvx-select{width:auto !important;background:#1b1e29;border:1px solid rgba(255,255,255,.12);color:#f5f5f5;padding:7px 12px;border-radius:8px;font-size:12.5px;min-width:200px;outline:none}
-.lvx .lvx-select:focus{border-color:var(--lv-acc)}
+/* ═══ Leave & Attendance — "Professional light" redesign (scoped to #panel-general.lvx) ═══ */
+#panel-general.lvx{
+  --bg:#f3f5f9;--sf:#ffffff;--ln:#e5e9f1;--tx:#0f172a;--mt:#64748b;--ac:#ea580c;
+  font-family:'Inter','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:var(--bg);color:var(--tx);border-radius:18px;padding:26px 26px 8px;margin-top:14px;
+}
+.lvx *{font-family:inherit}
+.lvx .lvx-section{margin-bottom:26px}
+/* boxed sections (white sheet) */
+.lvx .lvx-section:not(.lvx-plain){background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:20px 22px 22px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.10)}
+.lvx .lvx-head{margin-bottom:16px;padding:0;border:0}
+.lvx .lvx-title{margin:0;font-size:1.02rem;font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--tx);display:flex;align-items:center;gap:12px}
+.lvx .lvx-title-ico{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff1e6,#ffe0cc);border:0;color:var(--ac)}
+.lvx .lvx-subname{font-size:.78rem;color:var(--mt);font-weight:500;letter-spacing:0;background:#eef1f6;border-radius:99px;padding:2px 10px;margin-left:2px}
+.lvx .lvx-btn{font-size:12.5px;font-weight:600;color:#fff;background:var(--ac);border:0;border-radius:10px;padding:9px 16px;cursor:pointer;gap:6px;box-shadow:0 4px 12px -4px rgba(234,88,12,.55);transition:all .18s}
+.lvx .lvx-btn:hover{background:#c2410c;color:#fff;transform:translateY(-1px)}
+.lvx .lvx-select{width:auto !important;background:#fff;border:1px solid var(--ln);color:var(--tx);padding:8px 12px;border-radius:10px;font-size:13px;min-width:210px;outline:none;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.lvx .lvx-select:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(234,88,12,.15)}
 
-/* leave balance cards */
-.lvx .lvx-cards{grid-template-columns:repeat(auto-fit,minmax(210px,1fr)) !important}
-.lvx .lvx-card{background:linear-gradient(180deg,#1a1a1a 0%,#151515 100%);border:1px solid var(--lv-line);border-top:3px solid var(--c,#f97316);border-radius:12px;padding:16px;height:100%;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.lvx .lvx-ico{line-height:1}
-.lvx .lvx-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
-.lvx .lvx-card-title{font-size:15px;font-weight:700;margin-bottom:3px}
-.lvx .lvx-card-desc{font-size:10.5px;color:#6b7280;line-height:1.5;margin-bottom:12px;min-height:32px}
-.lvx .lvx-num{font-family:Rajdhani,sans-serif;font-size:28px !important;line-height:1}
-.lvx .lvx-left-lbl{font-size:11px;color:#6b7280}
-.lvx .lvx-track{background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;margin-bottom:12px}
-.lvx .lvx-fill{border-radius:4px;transition:width .5s}
-.lvx .lvx-row{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-.lvx .lvx-row-k{font-size:10px;color:#6b7280;text-transform:uppercase;letter-spacing:.8px}
-.lvx .lvx-row-v{font-family:Rajdhani,sans-serif;font-size:13px;font-weight:700;color:#cbd5e1}
-.lvx .lvx-note{margin-top:8px;font-size:10px;color:#6b7280}
+/* ── balance cards ── */
+.lvx .lvx-cards{grid-template-columns:repeat(auto-fit,minmax(215px,1fr)) !important}
+.lvx .lvx-card{position:relative;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:18px;height:100%;box-shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -14px rgba(15,23,42,.14);overflow:hidden}
+.lvx .lvx-card::before,.lvx .lvx-card::after{display:none !important}
+.lvx .lvx-card:hover{transform:translateY(-3px) !important;box-shadow:0 14px 30px -14px rgba(15,23,42,.25) !important;border-color:color-mix(in srgb,var(--c) 45%,#e5e9f1) !important}
+.lvx .lvx-card .lvx-ico{width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 14%,#fff);font-size:21px !important}
+.lvx .lvx-chip{background:#f1f4f9 !important;color:var(--mt) !important;border:0 !important;font-weight:600;font-size:10.5px;padding:4px 10px}
+.lvx .lvx-card-title{color:var(--tx) !important;font-size:15px;font-weight:700;letter-spacing:-.01em;margin-top:2px}
+.lvx .lvx-card-desc{font-size:11.5px;color:var(--mt);line-height:1.5;margin-bottom:14px;min-height:34px}
+.lvx .lvx-num{font-size:34px !important;font-weight:800;letter-spacing:-.03em;line-height:1;font-family:inherit}
+.lvx .lvx-num.ok{color:#16a34a !important}.lvx .lvx-num.bad{color:#dc2626 !important}
+.lvx .lvx-left-lbl{font-size:12px;color:var(--mt);font-weight:500}
+.lvx .lvx-track{background:#eef1f6;border-radius:99px;margin-bottom:14px;overflow:hidden}
+.lvx .lvx-fill{border-radius:99px}
+.lvx .lvx-row{padding:7px 0;border-bottom:1px dashed #e8ecf3}
+.lvx .lvx-row:last-of-type{border-bottom:0}
+.lvx .lvx-row-k{font-size:10.5px;color:var(--mt);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.lvx .lvx-row-v{font-size:13px;font-weight:700;color:var(--tx);font-family:inherit}
+.lvx .lvx-note{margin-top:10px;font-size:10.5px;color:var(--mt);background:#f8fafc;border-radius:8px;padding:6px 9px}
+.lvx .lvx-ico{animation:none !important}
 
-/* attendance */
-.lvx .lvx-panel{background:var(--lv-surface);border:1px solid var(--lv-line);border-radius:12px;overflow:hidden}
-.lvx .lvx-monthnav{gap:8px;background:var(--lv-surface);border:1px solid var(--lv-line);border-radius:10px;padding:4px}
-.lvx .lvx-nav{width:28px;height:28px;border-radius:7px;background:transparent;border:0;color:#9ca3af;font-size:16px;line-height:1;cursor:pointer;transition:all .15s}
-.lvx .lvx-nav:hover{background:rgba(249,115,22,.15);color:var(--lv-acc)}
-.lvx .lvx-monthlbl{font-family:Rajdhani,sans-serif;font-size:.9rem;font-weight:700;color:var(--lv-text);min-width:110px;text-align:center}
-.lvx .lvx-legend{font-size:.68rem;color:var(--lv-muted)}
-.lvx .lvx-dot{width:10px;height:10px;border-radius:3px;display:inline-block}
-.lvx .d-p{background:rgba(34,197,94,.55)}.lvx .d-a{background:rgba(239,68,68,.55)}.lvx .d-l{background:rgba(234,179,8,.5)}
-.lvx .d-h{background:rgba(59,130,246,.5)}.lvx .d-o{background:rgba(120,120,120,.4)}.lvx .d-lop{background:rgba(239,68,68,.8)}.lvx .d-hd{background:rgba(234,88,12,.55)}
-.lvx .lvx-statusbar{padding:7px 14px;border-top:1px solid #1e1e1e;font-size:.68rem;color:#6b7280}
-.lvx #teamAttGrid td>span{height:28px !important;min-width:28px;border-radius:7px !important}
-.lvx #teamAttGrid th,.lvx #teamAttGrid td{vertical-align:middle}
-.lvx .lvx-stat{border-radius:10px;padding:6px 14px}
-.lvx .lvx-stat-n{font-family:Rajdhani,sans-serif;font-size:1.1rem;font-weight:700}
-.lvx .lvx-stat-l{font-size:.64rem;color:#8a8f9c;text-transform:uppercase;letter-spacing:.8px}
+/* ── attendance ── */
+.lvx .lvx-panel{background:#fff;border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.lvx .lvx-monthnav{gap:4px;background:#f3f5f9;border:0;border-radius:12px;padding:4px}
+.lvx .lvx-nav{width:30px;height:30px;border-radius:9px;background:#fff;border:0;color:var(--mt);font-size:17px;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.lvx .lvx-nav:hover{background:var(--ac);color:#fff}
+.lvx .lvx-monthlbl{font-size:.88rem;font-weight:700;color:var(--tx);min-width:120px;font-family:inherit}
+.lvx .lvx-legend{font-size:.72rem;color:var(--mt);font-weight:500}
+.lvx .lvx-dot{width:11px;height:11px;border-radius:4px}
+.lvx .d-p{background:#86efac}.lvx .d-a{background:#fca5a5}.lvx .d-l{background:#fcd34d}.lvx .d-h{background:#7dd3fc}.lvx .d-o{background:#cbd5e1}.lvx .d-lop{background:#f87171}.lvx .d-hd{background:#fdba74}
+.lvx .lvx-statusbar{padding:8px 16px;border-top:1px solid var(--ln);background:#fafbfd;font-size:.7rem;color:var(--mt)}
+.lvx #teamAttGrid table{border-collapse:separate;border-spacing:0}
+.lvx #teamAttGrid th{border-bottom:1px solid var(--ln) !important;background:#fafbfd !important}
+.lvx #teamAttGrid td{border-bottom:0 !important;background:#fff;padding:8px 2px !important}
+.lvx #teamAttGrid td:first-child,.lvx #teamAttGrid th:first-child{background:#fff !important;border-right:1px solid var(--ln)}
+.lvx #teamAttGrid th:first-child{background:#fafbfd !important}
+.lvx #teamAttGrid td:first-child div:first-child{color:var(--tx) !important;font-size:.82rem !important;font-weight:700 !important}
+.lvx #teamAttGrid td:first-child div:last-child{color:var(--mt) !important}
+.lvx #teamAttGrid th div div{color:var(--mt) !important;font-family:inherit !important;font-weight:600}
+.lvx #teamAttGrid th div div+div{color:#94a3b8 !important;font-weight:500}
+.lvx #teamAttGrid th.dh-today div div{color:var(--ac) !important}
+.lvx #teamAttGrid th.dh-today{border-bottom:2px solid var(--ac) !important}
+.lvx #teamAttGrid th.dh-wknd div div{color:#cbd5e1 !important}
+.lvx #teamAttGrid th.dh-hol div div{color:#0284c7 !important}
+.lvx #teamAttGrid td>span{height:30px !important;min-width:30px;border-radius:8px !important;font-size:.64rem !important;font-weight:700;box-shadow:none}
+.lvx #teamAttGrid td>span[data-s="P"]{background:#dcfce7 !important;color:#15803d !important}
+.lvx #teamAttGrid td>span[data-s="A"]{background:#fee2e2 !important;color:#b91c1c !important}
+.lvx #teamAttGrid td>span[data-s="SL"],.lvx #teamAttGrid td>span[data-s="L"]{background:#fef3c7 !important;color:#b45309 !important}
+.lvx #teamAttGrid td>span[data-s="CL"]{background:#dbeafe !important;color:#1d4ed8 !important}
+.lvx #teamAttGrid td>span[data-s="EL"]{background:#f3e8ff !important;color:#7e22ce !important}
+.lvx #teamAttGrid td>span[data-s="PM"],.lvx #teamAttGrid td>span[data-s="P+PM"],.lvx #teamAttGrid td>span[data-s="OFF+P"]{background:#ffedd5 !important;color:#c2410c !important}
+.lvx #teamAttGrid td>span[data-s="H"]{background:#e0f2fe !important;color:#0369a1 !important}
+.lvx #teamAttGrid td>span[data-g]{background:#e0f2fe !important;color:#0369a1 !important}
+.lvx #teamAttGrid td>span[data-s="–"]{background:#f1f5f9 !important;color:#94a3b8 !important}
+.lvx #teamAttGrid td>span[data-s="·"]{background:transparent !important;color:#cbd5e1 !important}
+.lvx #teamAttGrid td>span[style*="box-shadow"]{box-shadow:0 0 0 2px var(--ac) !important}
+.lvx .lvx-stat{border-radius:12px;padding:8px 16px;background:#f8fafc !important;border:1px solid var(--ln) !important}
+.lvx .lvx-stat-n{font-size:1.2rem;font-weight:800;font-family:inherit}
+.lvx .lvx-stat-l{font-size:.68rem;color:var(--mt);font-weight:600}
+.lvx .lvx-stat[data-k="P"] .lvx-stat-n{color:#16a34a !important}.lvx .lvx-stat[data-k="A"] .lvx-stat-n{color:#dc2626 !important}
+.lvx .lvx-stat[data-k="L"] .lvx-stat-n{color:#d97706 !important}.lvx .lvx-stat[data-k="Off"] .lvx-stat-n{color:#64748b !important}
+.lvx #teamAttGrid > div[style*="color:#888"],.lvx #teamAttGrid > div[style*="color:#555"]{color:var(--mt) !important}
 
-/* month-wise table */
-.lvx .lvx-table{width:100%;border-collapse:collapse;font-size:12.5px}
-.lvx .lvx-table thead th{position:sticky;top:0;z-index:1;background:#191919;padding:10px 14px;text-align:center;font-weight:700;font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid #2a2a2a}
-.lvx .lvx-table tbody td{padding:9px 14px !important}
-.lvx .lvx-table tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
-.lvx .lvx-table tbody tr:hover{background:rgba(249,115,22,.06)}
-.lvx .lvx-table tbody tr:last-child{background:rgba(249,115,22,.08)}
+/* ── month-wise table ── */
+.lvx .lvx-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+.lvx .lvx-table thead th{position:sticky;top:0;z-index:1;background:#f8fafc;padding:11px 16px;text-align:center;font-weight:700;font-size:11px;letter-spacing:.07em;text-transform:uppercase;border-bottom:1px solid var(--ln);color:var(--mt) !important}
+.lvx .lvx-table thead th:nth-child(2){color:#d97706 !important}.lvx .lvx-table thead th:nth-child(3){color:#7e22ce !important}
+.lvx .lvx-table thead th:nth-child(4){color:#1d4ed8 !important}.lvx .lvx-table thead th:nth-child(5){color:#c2410c !important}.lvx .lvx-table thead th:nth-child(6){color:#dc2626 !important}
+.lvx .lvx-table tbody td{padding:11px 16px !important;border-bottom:1px solid #eef1f6 !important;color:var(--tx);text-align:center}
+.lvx .lvx-table tbody td:first-child{text-align:left;font-weight:600;color:var(--tx) !important}
+.lvx .lvx-table tbody td.v0{color:#cbd5e1 !important;font-weight:400 !important}
+.lvx .lvx-table tbody td.vsl{color:#d97706 !important}.lvx .lvx-table tbody td.vel{color:#7e22ce !important}
+.lvx .lvx-table tbody td.vcl{color:#1d4ed8 !important}.lvx .lvx-table tbody td.vpm{color:#c2410c !important}.lvx .lvx-table tbody td.vlop{color:#dc2626 !important}
+.lvx .lvx-table tbody tr:hover{background:#fff7ed}
+.lvx .lvx-table tbody tr.lvx-total{background:#fff7ed}
+.lvx .lvx-table tbody tr.lvx-total td{border-top:2px solid #fed7aa !important;font-weight:800 !important;color:var(--ac) !important}
+.lvx .lvx-table tbody tr.lvx-total td.vsl{color:#d97706 !important}.lvx .lvx-table tbody tr.lvx-total td.vel{color:#7e22ce !important}
+.lvx .lvx-table tbody tr.lvx-total td.vcl{color:#1d4ed8 !important}.lvx .lvx-table tbody tr.lvx-total td.vpm{color:#c2410c !important}.lvx .lvx-table tbody tr.lvx-total td.vlop{color:#dc2626 !important}
+.lvx .lvx-table td[colspan]{color:var(--mt) !important}
 
-/* policy */
-.lvx .lvx-policy{padding:18px}
-.lvx .lvx-group{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px}
-.lvx .lvx-pol{background:#1a1a1a;border:1px solid #262626;border-radius:10px;padding:12px 14px;font-size:12px}
-.lvx .lvx-pol-t{font-weight:700;margin-bottom:8px;font-size:12.5px}
-.lvx .lvx-kv{color:#9ca3af;padding:2px 0;gap:10px}
-.lvx .lvx-kv span:last-child{text-align:right}
-.lvx .text-light{color:#e5e5e5}.lvx .text-lop{color:#ef4444}.lvx .text-ok{color:#22c55e}
-.lvx .text-cl{color:#3b82f6;font-weight:700}.lvx .text-sl{color:#eab308;font-weight:700}.lvx .text-el{color:#a855f7;font-weight:700}.lvx .text-pm{color:#f97316;font-weight:700}
-.lvx .lvx-notice{margin-top:16px;padding:11px 14px;background:rgba(234,179,8,.06);border:1px solid rgba(234,179,8,.25);border-radius:8px;font-size:11.5px;color:#ca8a04}
-@media (max-width:576px){.lvx .lvx-cards{grid-template-columns:1fr !important}}
+/* ── policy ── */
+.lvx .lvx-policy{background:transparent;border:0;padding:0;border-radius:0;overflow:visible}
+.lvx .lvx-group{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:12px;color:var(--mt) !important}
+.lvx .lvx-pol{background:#f8fafc;border:1px solid var(--ln);border-radius:14px;padding:14px 16px;font-size:12.5px}
+.lvx .lvx-pol-t{font-weight:700;margin-bottom:10px;font-size:13.5px}
+.lvx .lvx-kv{color:var(--mt);padding:4px 0;gap:10px;border-bottom:1px dashed #e5e9f1}
+.lvx .lvx-kv:last-child{border-bottom:0}
+.lvx .lvx-kv span:last-child{text-align:right;font-weight:600}
+.lvx .text-light{color:var(--tx) !important}.lvx .text-lop{color:#dc2626}.lvx .text-ok{color:#16a34a}
+.lvx .text-cl{color:#1d4ed8;font-weight:700}.lvx .text-sl{color:#d97706;font-weight:700}.lvx .text-el{color:#7e22ce;font-weight:700}.lvx .text-pm{color:#c2410c;font-weight:700}
+.lvx .lvx-notice{margin-top:18px;padding:12px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;font-size:12.5px;color:#92400e}
+@media (max-width:576px){.lvx .lvx-cards{grid-template-columns:1fr !important}#panel-general.lvx{padding:16px 12px 4px}}
 
 </style>
 </head>
@@ -4568,7 +4615,7 @@ window.highlightSubItem = window.highlightSubItem || function(el) {
         <div style="padding:20px 0 0;">
 
           <!-- ── LEAVE BALANCE CARDS (Bootstrap layout) ── -->
-          <section class="lvx-section">
+          <section class="lvx-section lvx-plain">
             <div class="lvx-head d-flex align-items-center justify-content-between flex-wrap gap-2">
               <h2 class="lvx-title"><span class="lvx-title-ico"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>Leave Balance</h2>
               <button id="dashLeaveReportBtn" onclick="openLeaveReportModal()" class="lvx-btn" style="display:none;">📊 Department Leave Report</button>
@@ -11087,26 +11134,14 @@ async function _loadMyMonthlyLeave(){
       return;
     }
     var html = '';
+    function _c(v,k){ return '<td class="'+(v>0?'v'+k:'v0')+'" style="font-weight:'+(v>0?700:400)+';">'+(v||'\u2014')+'</td>'; }
     (data.months||[]).forEach(function(m){
-      var rowStyle = m.is_future ? 'opacity:.35;' : '';
-      html += '<tr style="border-bottom:1px solid #1e1e1e;'+rowStyle+'">'
-        + '<td style="padding:7px 10px;color:#ddd;">'+m.label+'</td>'
-        + '<td style="padding:7px 10px;text-align:center;color:'+(m.sl>0?'#eab308':'#555')+';font-weight:'+(m.sl>0?700:400)+';">'+(m.sl||'—')+'</td>'
-        + '<td style="padding:7px 10px;text-align:center;color:'+(m.el>0?'#a855f7':'#555')+';font-weight:'+(m.el>0?700:400)+';">'+(m.el||'—')+'</td>'
-        + '<td style="padding:7px 10px;text-align:center;color:'+(m.cl>0?'#3b82f6':'#555')+';font-weight:'+(m.cl>0?700:400)+';">'+(m.cl||'—')+'</td>'
-        + '<td style="padding:7px 10px;text-align:center;color:'+(m.pm>0?'#f97316':'#555')+';font-weight:'+(m.pm>0?700:400)+';">'+(m.pm||'—')+'</td>'
-        + '<td style="padding:7px 10px;text-align:center;color:'+(m.lop>0?'#ef4444':'#555')+';font-weight:'+(m.lop>0?700:400)+';">'+(m.lop||'—')+'</td>'
-        + '</tr>';
+      html += '<tr style="'+(m.is_future?'opacity:.4;':'')+'"><td>'+m.label+'</td>'
+        + _c(m.sl,'sl')+_c(m.el,'el')+_c(m.cl,'cl')+_c(m.pm,'pm')+_c(m.lop,'lop')+'</tr>';
     });
     var t = data.totals || {cl:0,sl:0,el:0,pm:0,lop:0};
-    html += '<tr style="border-top:2px solid #333;">'
-      + '<td style="padding:9px 10px;color:#f97316;font-weight:700;">TOTAL</td>'
-      + '<td style="padding:9px 10px;text-align:center;color:#eab308;font-weight:700;">'+t.sl+'</td>'
-      + '<td style="padding:9px 10px;text-align:center;color:#a855f7;font-weight:700;">'+t.el+'</td>'
-      + '<td style="padding:9px 10px;text-align:center;color:#3b82f6;font-weight:700;">'+t.cl+'</td>'
-      + '<td style="padding:9px 10px;text-align:center;color:#f97316;font-weight:700;">'+t.pm+'</td>'
-      + '<td style="padding:9px 10px;text-align:center;color:#ef4444;font-weight:700;">'+(t.lop||0)+'</td>'
-      + '</tr>';
+    html += '<tr class="lvx-total"><td>TOTAL</td>'
+      + '<td class="vsl">'+t.sl+'</td><td class="vel">'+t.el+'</td><td class="vcl">'+t.cl+'</td><td class="vpm">'+t.pm+'</td><td class="vlop">'+(t.lop||0)+'</td></tr>';
     tbody.innerHTML = html;
   }catch(e){
     tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:#ef4444;">Network error loading your leave detail.</td></tr>';
@@ -11191,12 +11226,12 @@ async function _renderDashLeaveBalance() {
     return '<div class="lvx-card" style="--c:'+cfg.bc+';">'
       +'<div class="d-flex align-items-center justify-content-between mb-2">'
       +'<div class="lvx-ico" style="font-size:22px;">'+cfg.icon+'</div>'
-      +'<span class="lvx-chip" style="background:'+cfg.tbg+';color:'+cfg.tc+';border:1px solid '+cfg.tbd+';">\uD83D\uDCC5 '+cfg.tag+'</span>'
+      +'<span class="lvx-chip">\uD83D\uDCC5 '+cfg.tag+'</span>'
       +'</div>'
-      +'<div class="lvx-card-title" style="color:'+cfg.tc+';">'+cfg.title+'</div>'
+      +'<div class="lvx-card-title">'+cfg.title+'</div>'
       +'<div class="lvx-card-desc">'+cfg.desc+'</div>'
       +'<div class="d-flex align-items-baseline gap-1 mb-2">'
-      +'<span class="lvx-num" style="font-size:22px;font-weight:700;color:'+lc(cfg.left)+';">'+(show?cfg.left:'\u2014')+'</span>'
+      +'<span class="lvx-num '+(cfg.left>0?'ok':'bad')+'" style="font-size:22px;font-weight:700;">'+(show?cfg.left:'\u2014')+'</span>'
       +'<span class="lvx-left-lbl">left</span></div>'
       +'<div class="lvx-track" style="height:4px;">'
       +'<div class="lvx-fill" style="height:4px;width:'+(show?cfg.pct:0)+'%;background:'+cfg.bc+';"></div>'
@@ -11397,7 +11432,7 @@ function _renderTeamAtt() {
         sess.forEach(function(s) {
           var a = _tmin(s.i), b = _tmin(s.o);
           if (a === null || b === null) { open = true; return; }
-          if (b > a) mins += (b - a);
+          if (b > a) mins += (b - a); else if (b < a) mins += (b + 1440 - a); // night shift (out after midnight)
         });
         if (open || mins <= 0 || mins >= 480) return;
         r.status = mins >= 240 ? 'half_day' : 'lop';
@@ -11433,13 +11468,11 @@ function _renderTeamAtt() {
       var isWknd  = day.isWeekend;
       var isToday = day.isToday;
       var isHol   = day.isHoliday;
-      var numFg   = isToday ? '#f97316' : (isWknd ? '#3a3a3a' : (isHol ? '#3b82f6' : '#666'));
-      var dayFg   = isToday ? '#f97316' : (isWknd ? '#2e2e2e' : (isHol ? '#2a4a7f' : '#3a3a3a'));
-      var bdrBot  = isToday ? 'border-bottom:2px solid #f97316;' : 'border-bottom:1px solid #1e1e1e;';
-      html += '<th style="padding:2px 1px;text-align:center;'+bdrBot+'">'
-           + '<div style="width:28px;">'
-           + '<div style="font-family:Rajdhani,sans-serif;font-size:.72rem;font-weight:700;color:'+numFg+';">'+day.d+'</div>'
-           + '<div style="font-size:.55rem;color:'+dayFg+';margin-top:1px;">'+WD_ABB[day.dow]+'</div>'
+      var thCls = isToday ? 'dh-today' : (isWknd ? 'dh-wknd' : (isHol ? 'dh-hol' : ''));
+      html += '<th class="'+thCls+'" style="padding:4px 1px;text-align:center;">'
+           + '<div style="width:30px;">'
+           + '<div style="font-size:.78rem;font-weight:700;">'+day.d+'</div>'
+           + '<div style="font-size:.58rem;margin-top:1px;">'+WD_ABB[day.dow]+'</div>'
            + '</div></th>';
     });
     html += '</tr></thead><tbody><tr>';
@@ -11508,7 +11541,7 @@ function _renderTeamAtt() {
       var glow = day.isToday ? 'box-shadow:0 0 0 1.5px #f97316;' : '';
       var cellStyleOverride = (cell_lbl==='OFF+P'||cell_lbl==='P+PM') ? 'width:auto;min-width:26px;padding:0 3px;font-size:.5rem;' : '';
       html += '<td style="padding:3px 1px;text-align:center;border-bottom:1px solid #1a1a1a;">'
-           + '<span title="'+((rec && rec._grace) ? ('Grace Day ' + (rec._grace.emoji||'\u26a1') + (rec._grace.reason ? ' - ' + String(rec._grace.reason).replace(/"/g,'') : '') + ' (Full-Day Present)') : '')+'" style="'+CELL+cellStyleOverride+'background:'+cell_bg+';color:'+cell_fg+';'+glow+'">'+cell_lbl+'</span>'
+           + '<span data-s="'+cell_lbl+'"'+((rec && rec._grace)?' data-g="1"':'')+' title="'+((rec && rec._grace) ? ('Grace Day ' + (rec._grace.emoji||'\u26a1') + (rec._grace.reason ? ' - ' + String(rec._grace.reason).replace(/"/g,'') : '') + ' (Full-Day Present)') : '')+'" style="'+CELL+cellStyleOverride+'background:'+cell_bg+';color:'+cell_fg+';'+glow+'">'+cell_lbl+'</span>'
            + '</td>';
     });
     html += '</tr></tbody></table>';
@@ -11534,7 +11567,7 @@ function _renderTeamAtt() {
 }
 
 function _attBadge(lbl, val, fg, bg) {
-  return '<div class="lvx-stat d-flex align-items-center gap-2" style="background:'+bg+';border:1px solid '+fg+'33;">'
+  return '<div class="lvx-stat d-flex align-items-center gap-2" data-k="'+lbl+'" style="background:'+bg+';border:1px solid '+fg+'33;">'
     + '<span class="lvx-stat-n" style="color:'+fg+';">'+val+'</span>'
     + '<span class="lvx-stat-l">'+lbl+'</span>'
     + '</div>';
